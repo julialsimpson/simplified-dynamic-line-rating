@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this example, please cite it as below. A paper citation will be added when the preprint is posted."
+title: "simplified-dynamic-line-rating: a simplified example of probabilistic dynamic line rating along a transmission corridor"
+type: software
+authors:
+  - family-names: Simpson
+    given-names: Julia L.
+    affiliation: "Department of Earth and Environmental Engineering, Columbia University"
+# DECISION: add co-authors to match the paper
+version: 0.1.0
+date-released: 2026-12-11
+repository-code: "https://github.com/julialsimpson/simplified-dynamic-line-rating"
+url: "https://julialsimpson.github.io/simplified-dynamic-line-rating/"
+license: MIT

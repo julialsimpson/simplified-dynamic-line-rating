@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dynamic line rating along a transmission corridor: a simplified example | Julia L. Simpson</title>
+  <meta name="description" content="Interactive explainer: how much a transmission line can carry, span by span, when only a few spans have sensors.">
+  <meta property="og:title" content="Dynamic line rating along a transmission corridor">
+  <meta property="og:description" content="Interactive explainer and simplified example code.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/page.css">
+</head>
+<body>
+<div class="topbar">
+  <a href="https://julialsimpson.github.io/">&larr; Julia L. Simpson</a>
+  <span><a href="https://julialsimpson.github.io/simplified-air-sea-fluxes/">Companion: air-sea fluxes</a> &middot; <a href="https://github.com/julialsimpson/simplified-dynamic-line-rating">Code</a></span>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>How much can a transmission line carry, span by span, when only a few spans have sensors?</h1>
+    <p class="lede">A power line can carry more current when wind cools it, but it is usually rated as if the weather were always hot and calm, and sensors sit on only a few of its spans. This page uses a 36-km, 138-kV line on Long Island that will carry offshore wind power to show two ideas behind a probabilistic dynamic line rating (DLR).</p>
+    <div class="badges">
+      <a class="badge" href="https://github.com/julialsimpson/simplified-dynamic-line-rating">Code (simplified example)</a>
+      <span class="badge pending">Preprint: in preparation</span>
+      <span class="badge pending">Full reproduction code: at preprint</span>
+    </div>
+    <p class="notice">This is a simplified teaching version. The ratings below use the IEEE 738-2023 heat balance with weather you choose, and illustrative random draws. They are not HRRR weather, not the paper&rsquo;s vine-copula model, and not its results.</p>
+  </div>
+</header>
+
+<main>
+<section id="corridor"><div class="wrap">
+  <h2>The same wind rates each span differently</h2>
+  <p>Wind cools a conductor most when it blows across it and least when it blows along it; the factor between the two is about 2.6. The line bends, so under one uniform weather state each span gets a different rating, and the weakest span, which sets the rating of the whole line, moves as the wind turns. Turn the wind and watch.</p>
+  <div class="figure">
+    <div class="controls">
+      <label>Wind from <input type="range" id="wd" min="0" max="359" step="1" value="225"><output id="wd-o"></output></label>
+      <label>Wind speed <input type="range" id="ws" min="0.3" max="10" step="0.1" value="2"><output id="ws-o"></output></label>
+      <label>Air temp. <input type="range" id="ta" min="-10" max="40" step="1" value="30"><output id="ta-o"></output></label>
+      <label>Sun <input type="range" id="sun" min="0" max="1000" step="50" value="1000"><output id="sun-o"></output></label>
+      <label><input type="checkbox" id="spin"> Turn the wind</label>
+    </div>
+    <svg id="map" viewBox="0 0 760 330" role="img" aria-label="Map of the corridor's thirteen rating points colored by ampacity, with the wind direction" style="width:100%;height:auto"></svg>
+    <svg id="bars" viewBox="0 0 760 260" role="img" aria-label="Ampacity at each rating point under the chosen weather" style="width:100%;height:auto"></svg>
+    <div class="legend"><span><i style="background:#1E73A8"></i>Ampacity at a point (darker = higher)</span><span><i style="background:#C8553D"></i>Weakest point: sets the corridor rating</span><span><i style="border:2px solid #3A3C22;background:transparent;border-radius:50%"></i>Monitored point (5 of 13)</span></div>
+    <div class="readout" id="readout"></div>
+    <p class="caption">Line 138-882, Holbrook to Ruland Road (geometry &copy; OpenStreetMap contributors, ODbL), represented at 13 points 2.98 km apart. Ratings: IEEE Std 738-2023 steady state, 795 kcmil Drake ACSR at 95&nbsp;&deg;C, sunlight taken normal to the conductor. The dashed line is the static rating at conventional worst-case weather (40&nbsp;&deg;C, 0.61&nbsp;m/s perpendicular, 1000&nbsp;W/m&sup2;).</p>
+  </div>
+</div></section>
+
+<section id="kangle"><div class="wrap">
+  <h2>Why direction is modeled, not averaged away</h2>
+  <p>The standard&rsquo;s wind-direction factor multiplies forced-convection cooling. It runs from 0.39 when the wind is parallel to the conductor to 1.00 when it is perpendicular. A model that predicts wind speed well but direction poorly can still get the rating badly wrong. Hover over a point in the map above, or pick one here.</p>
+  <div class="figure">
+    <div class="controls"><label>Point <select id="kp"></select></label></div>
+    <svg id="kchart" viewBox="0 0 760 260" role="img" aria-label="Wind-direction factor against the angle between wind and conductor" style="width:100%;height:auto"></svg>
+    <p class="caption">K<sub>angle</sub> = 1.194 &minus; cos&phi; + 0.194 cos2&phi; + 0.368 sin2&phi; (IEEE Std 738-2023, Eq. 19), with &phi; the angle between the wind and the conductor axis.</p>
+  </div>
+</div></section>
+
+<section id="frechet"><div class="wrap">
+  <h2>The weakest span&rsquo;s 10th percentile is not the 10th percentile of the weakest span</h2>
+  <p>Suppose a model gives a distribution of ampacity at every span. A tempting corridor rating takes each span&rsquo;s 10th percentile and keeps the smallest. That is only right if every span&rsquo;s bad hours happen at the same time. The correct statistic takes the weakest span in each joint draw, then the 10th percentile of that. Dependence between spans decides where it falls, and two bounds (Fr&eacute;chet&ndash;Hoeffding) bracket it for any dependence. Slide the correlation.</p>
+  <div class="figure">
+    <div class="controls">
+      <label>Spans <input type="range" id="fk" min="2" max="13" step="1" value="8"><output id="fk-o"></output></label>
+      <label>Correlation between spans <input type="range" id="fr" min="0" max="1" step="0.05" value="0.5"><output id="fr-o"></output></label>
+      <label>Risk level <input type="range" id="fp" min="0.01" max="0.5" step="0.01" value="0.10"><output id="fp-o"></output></label>
+    </div>
+    <svg id="fchart" viewBox="0 0 760 300" role="img" aria-label="Distribution of the corridor minimum with three candidate ratings" style="width:100%;height:auto"></svg>
+    <div class="legend"><span><i class="ln" style="border-color:#1E73A8;width:22px;height:0;background:none"></i>Corridor percentile (correct)</span><span><i class="ln" style="border-color:#C8553D;border-top-style:dashed;width:22px;height:0;background:none"></i>Min of per-span percentiles</span><span><i class="ln" style="border-color:#8E5BB0;border-top-style:dotted;width:22px;height:0;background:none"></i>Fr&eacute;chet lower bound</span><span><i style="background:#CFE3F0"></i>Weakest span across draws</span></div>
+    <div class="readout" id="freadout"></div>
+    <p class="caption"><b>Illustrative synthetic draws</b> (4,000 per setting): lognormal span ampacities, 25% spread, medians from 1,100 to 1,400&nbsp;A, joined by an equicorrelated Gaussian copula. Same computation as <code>dlr_example/corridor_rating.py</code>. At correlation 1 the spans move in lockstep and the two upper statistics coincide.</p>
+  </div>
+</div></section>
+
+<section id="method"><div class="wrap">
+  <h2>The approach in the research version</h2>
+  <p>Click a step.</p>
+  <div class="steps" id="steps"></div>
+  <div class="figure step-detail" id="step-detail" aria-live="polite"></div>
+</div></section>
+
+<section id="findings"><div class="wrap">
+  <h2>What the research found</h2>
+  <div class="placeholder">[PLACEHOLDER] Calibration at unmonitored spans, corridor rating against the utility&rsquo;s re-rating rule, and the role of conductor geometry, with numbers from the paper&rsquo;s generated <code>numbers.tex</code> and the corrected corridor statistic only. To be filled when the preprint is posted.</div>
+  <h2 style="margin-top:2rem">What it does not show yet</h2>
+  <div class="placeholder">[PLACEHOLDER] &ldquo;Truth&rdquo; is a weather model (HRRR), not station measurements; simple interpolation is sharper on this corridor; one corridor, one fit year, one seed. Station validation is the next step.</div>
+</div></section>
+
+<section id="resources"><div class="wrap">
+  <h2>Resources</h2>
+  <p><a href="https://github.com/julialsimpson/simplified-dynamic-line-rating">Simplified example code</a> (this page&rsquo;s source; IEEE 738-2023 rating, corridor geometry, and the corridor statistic) &middot; Preprint: in preparation &middot; Full reproduction repository: released with the preprint.</p>
+  <p>Any megawatt figures that appear on this page in future are hypothetical: Sunrise Wind is scheduled to enter service in 2027.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">Julia L. Simpson &middot; Department of Earth and Environmental Engineering, Columbia University &middot; <a href="https://julialsimpson.github.io/">julialsimpson.github.io</a></div></footer>
+
+<script type="module" src="assets/dlr.js"></script>
+</body>
+</html>
