@@ -47,7 +47,9 @@ Sections for findings and limitations are marked `[PLACEHOLDER]` until the prepr
 
 ### Linking from the personal site
 
-With Pages turned on (Settings → Pages → Deploy from branch → `main` / `docs`), the page is at `https://julialsimpson.github.io/simplified-dynamic-line-rating/`. Anchors: `#corridor`, `#kangle`, `#frechet`, `#method`. To embed:
+The same figures are embedded directly on https://julialsimpson.github.io/research/dynamic-line-rating.html (copies of `docs/assets/*.js` and `docs/data/*.json` live in the website repository under `assets/interactive/`; copy changes across when the figures change). The JavaScript finds its data relative to its own location, so it works in both places unchanged.
+
+To also serve this repository's standalone page, turn on Pages (Settings → Pages → Deploy from branch → `main` / `docs`); it is then at `https://julialsimpson.github.io/simplified-dynamic-line-rating/`. Anchors: `#corridor`, `#kangle`, `#frechet`, `#method`. To embed:
 
 ```html
 <iframe src="https://julialsimpson.github.io/simplified-dynamic-line-rating/#corridor" width="100%" height="1100" loading="lazy" title="Dynamic line rating explainer"></iframe>

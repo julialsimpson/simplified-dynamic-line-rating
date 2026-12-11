@@ -38,7 +38,7 @@ function seq(t) { t = Math.max(0, Math.min(1, t)); const a = [207, 227, 240], b 
 const svgPoint = (svg, e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
 
 async function main() {
-  const cor = await (await fetch('data/corridor.json')).json();
+  const cor = await (await fetch(new URL('../data/corridor.json', import.meta.url))).json();
   const P = cor.points;
   let selected = 8;
 
